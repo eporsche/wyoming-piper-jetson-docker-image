@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+# If first arg is wyoming_piper or an option, start the server
+if [[ "$1" == "wyoming_piper" || "$1" == -* ]]; then
+  mkdir -p "${PIPER_CACHE}"
+
+  exec python3 -m wyoming_piper \
+    --use-cuda \
+    --uri "tcp://0.0.0.0:${PIPER_PORT}" \
+    --length-scale "${PIPER_LENGTH_SCALE}" \
+    --noise-scale "${PIPER_NOISE_SCALE}" \
+    --noise-w "${PIPER_NOISE_W}" \
+    --speaker "${PIPER_SPEAKER}" \
+    --voice "${PIPER_VOICE}" \
+    --data-dir "${PIPER_CACHE}" \
+    --download-dir "${PIPER_CACHE}"
+fi
+
+exec "$@"
