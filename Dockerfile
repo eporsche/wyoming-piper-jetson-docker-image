@@ -106,12 +106,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # Create TMPDIR before installing packages (ca-certificates needs it)
 RUN mkdir -p /run/piper-temp
 
-# Workaround for QEMU segfault in ldconfig during cross-compilation (runtime stage)
-RUN if [ ! -f /usr/sbin/ldconfig.real ]; then \
-      cp -a /usr/sbin/ldconfig /usr/sbin/ldconfig.real 2>/dev/null || true; \
-    fi && \
-    ln -sf /bin/true /usr/sbin/ldconfig
-
 # Minimal runtime deps (no compiler, no git, etc.)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -122,12 +116,6 @@ RUN apt-get update && \
       wget \
       bash && \
     rm -rf /var/lib/apt/lists/*
-
-# Restore ldconfig after package installation (runtime stage)
-RUN rm -f /usr/sbin/ldconfig && \
-    if [ -f /usr/sbin/ldconfig.real ]; then \
-      mv /usr/sbin/ldconfig.real /usr/sbin/ldconfig; \
-    fi
 
 # Download cuDNN local installer
 RUN wget -O /tmp/cudnn.deb \
